@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NoteKeep</title>
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="tube.png">
+  <link rel="stylesheet" href="style.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+  <div class="overlay" id="overlay"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">Note<span style="color:var(--text2);font-weight:700">Keep</span></div>
+    <nav class="sb-nav">
+      <div class="sb-item active" onclick="switchView('notes',this)">
+        <i class="fa-regular fa-lightbulb"></i> Notes
+        <span class="sb-badge" id="cnt-notes">0</span>
+      </div>
+      <div class="sb-item" onclick="switchView('pinned',this)">
+        <i class="fa-solid fa-thumbtack"></i> Pinned
+        <span class="sb-badge" id="cnt-pinned">0</span>
+      </div>
+      <div class="sb-item" onclick="switchView('archive',this)">
+        <i class="fa-solid fa-box-archive"></i> Archive
+      </div>
+      <div class="sb-item" onclick="switchView('trash',this)">
+        <i class="fa-regular fa-trash-can"></i> Trash
+      </div>
+    </nav>
+  </aside>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="icon-btn" id="menu-btn"><i class="fa-solid fa-bars"></i></button>
+    <div class="logo">Note<span>Keep</span></div>
+    <div class="search-wrap">
+      <i class="fa-solid fa-magnifying-glass search-si l"></i>
+      <input type="text" id="search-input" placeholder="Search notes…">
+      <button class="search-clear" id="clear-search"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="topbar-right">
+      <button class="view-btn active" id="btn-grid" title="Grid"><i class="fa-solid fa-grip"></i></button>
+      <button class="view-btn" id="btn-list" title="List"><i class="fa-solid fa-list"></i></button>
+      <div class="avatar">U</div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="content">
+
+      <!-- COMPOSER -->
+      <div class="composer" id="composer">
+        <div class="c-hint">Take a note…</div>
+        <div class="c-expanded">
+          <input class="c-title" id="c-title" placeholder="Title" autocomplete="off">
+          <div id="c-text-wrap">
+            <textarea class="c-body" id="c-body" placeholder="Write something…" rows="3"></textarea>
+          </div>
+          <div id="c-list-wrap" style="display:none">
+            <ul class="c-list" id="c-items"></ul>
+            <div class="c-new-item">
+              <i class="fa-solid fa-plus" style="color:var(--text3);font-size:.75rem;"></i>
+              <input type="text" id="c-new" placeholder="List item…">
+              <button class="add-item-btn" onclick="cAddItem()">+ Add</button>
+            </div>
+          </div>
+          <div class="c-footer">
+            <div class="type-toggle">
+              <button class="type-btn active" onclick="cSetType('text',this); event.stopPropagation();">Text</button>
+              <button class="type-btn" onclick="cSetType('list',this); event.stopPropagation();">List</button>
+            </div>
+            <div class="color-row" id="c-colors">
+              <div class="cs none sel" data-c="" onclick="pickColor(this,'c')"></div>
+              <div class="cs yellow" data-c="yellow" onclick="pickColor(this,'c')"></div>
+              <div class="cs green" data-c="green" onclick="pickColor(this,'c')"></div>
+              <div class="cs blue" data-c="blue" onclick="pickColor(this,'c')"></div>
+              <div class="cs purple" data-c="purple" onclick="pickColor(this,'c')"></div>
+              <div class="cs pink" data-c="pink" onclick="pickColor(this,'c')"></div>
+              <div class="cs red" data-c="red" onclick="pickColor(this,'c')"></div>
+            </div>
+            <div class="c-actions">
+              <button class="btn-cancel" onclick="closeComposer()">Cancel</button>
+              <button class="btn-save" onclick="saveNote()">Save</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILTER BAR -->
+      <div class="filter-bar" id="filter-bar">
+        <button class="chip active" data-fc="" onclick="setFilter('',this)">All</button>
+        <button class="chip" data-fc="yellow" onclick="setFilter('yellow',this)"
+          style="color:#f5c518;border-color:#f5c518;">Yellow</button>
+        <button class="chip" data-fc="green" onclick="setFilter('green',this)"
+          style="color:#4caf88;border-color:#4caf88;">Green</button>
+        <button class="chip" data-fc="blue" onclick="setFilter('blue',this)"
+          style="color:#4a9eff;border-color:#4a9eff;">Blue</button>
+        <button class="chip" data-fc="purple" onclick="setFilter('purple',this)"
+          style="color:#a78bfa;border-color:#a78bfa;">Purple</button>
+        <button class="chip" data-fc="pink" onclick="setFilter('pink',this)"
+          style="color:#f472b6;border-color:#f472b6;">Pink</button>
+      </div>
+
+      <!-- VIEW NOTICE -->
+      <div class="view-notice" id="view-notice" style="display:none"></div>
+
+      <!-- PINNED -->
+      <div id="sec-pinned">
+        <p class="sec-label">📌 Pinned</p>
+        <div class="notes-grid" id="grid-pinned"></div>
+      </div>
+
+      <!-- OTHERS / main list -->
+      <div id="sec-others">
+        <p class="sec-label" id="others-label">Others</p>
+        <div class="notes-grid" id="grid-notes"></div>
+      </div>
+
+      <!-- EMPTY -->
+      <div class="empty-state" id="empty-state" style="display:none">
+        <i class="fa-regular fa-lightbulb"></i>
+        <p>Nothing here yet.<br>Click "Take a note…" to get started.</p>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- EDIT MODAL -->
+  <div class="modal-bg" id="modal-bg">
+    <div class="modal" id="modal">
+      <button class="modal-x" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+      <input class="m-title" id="m-title" placeholder="Title">
+      <div id="m-content"></div>
+      <div class="m-footer">
+        <div class="color-row" id="m-colors">
+          <div class="cs none sel" data-c="" onclick="pickColor(this,'m')"></div>
+          <div class="cs yellow" data-c="yellow" onclick="pickColor(this,'m')"></div>
+          <div class="cs green" data-c="green" onclick="pickColor(this,'m')"></div>
+          <div class="cs blue" data-c="blue" onclick="pickColor(this,'m')"></div>
+          <div class="cs purple" data-c="purple" onclick="pickColor(this,'m')"></div>
+          <div class="cs pink" data-c="pink" onclick="pickColor(this,'m')"></div>
+          <div class="cs red" data-c="red" onclick="pickColor(this,'m')"></div>
+        </div>
+        <button class="m-arch" onclick="archiveFromModal()"><i class="fa-solid fa-box-archive"></i></button>
+        <button class="m-del" onclick="deleteFromModal()"><i class="fa-regular fa-trash-can"></i> Delete</button>
+        <button class="m-save" onclick="saveModal()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
